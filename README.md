@@ -1,58 +1,164 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Challenge 2 — Blade Component Library
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Langkah 1: Buat semua component via Artisan
 
-## About Laravel
+php artisan make:component Alert
+php artisan make:component Card
+php artisan make:component Badge
+php artisan make:component Button
+php artisan make:component Breadcrumb
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Langkah 2: Edit class PHP tiap component
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+app/View/Components/Alert.php
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+<?php
+namespace App\View\Components;
+use Illuminate\View\Component;
 
-## Learning Laravel
+class Alert extends Component
+{
+    public function __construct(
+        public string $type = 'info',
+        public string $message = ''
+    ) {}
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+    public function render()
+    {
+        return view('components.alert');
+    }
+}
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+app/View/Components/Card.php:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+<?php
+namespace App\View\Components;
+use Illuminate\View\Component;
 
-## Agentic Development
+class Card extends Component
+{
+    public function __construct(
+        public string $title = '',
+        public string $body = '',
+        public string $footer = ''
+    ) {}
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+    public function render()
+    {
+        return view('components.card');
+    }
+}
 
-```bash
-composer require laravel/boost --dev
+app/View/Components/Badge.php:
 
-php artisan boost:install
-```
+<?php
+namespace App\View\Components;
+use Illuminate\View\Component;
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+class Badge extends Component
+{
+    public function __construct(
+        public string $color = 'primary',
+        public string $label = ''
+    ) {}
 
-## Contributing
+    public function render()
+    {
+        return view('components.badge');
+    }
+}
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+app/View/Components/Button.php:
 
-## Code of Conduct
+<?php
+namespace App\View\Components;
+use Illuminate\View\Component;
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+class Button extends Component
+{
+    public function __construct(
+        public string $label = 'Klik',
+        public string $color = 'primary',
+        public string $type = 'button'
+    ) {}
 
-## Security Vulnerabilities
+    public function render()
+    {
+        return view('components.button');
+    }
+}
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+app/View/Components/Breadcrumb.php:
 
-## License
+<?php
+namespace App\View\Components;
+use Illuminate\View\Component;
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+class Breadcrumb extends Component
+{
+    public function __construct(
+        public array $items = []
+    ) {}
+
+    public function render()
+    {
+        return view('components.breadcrumb');
+    }
+}
+
+Langkah 3: Edit template Blade tiap component
+
+resources/views/components/alert.blade.php
+
+<div class="alert alert-{{ $type }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+    @if($type === 'success') <span>✅</span>
+    @elseif($type === 'danger') <span>❌</span>
+    @elseif($type === 'warning') <span>⚠️</span>
+    @else <span>💡</span>
+    @endif
+    <span>{{ $message }}</span>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+
+resources/views/components/card.blade.php:
+
+<div class="card border-0 shadow-sm h-100">
+    @if($title)
+    <div class="card-header fw-bold bg-transparent border-bottom">{{ $title }}</div>
+    @endif
+    <div class="card-body">
+        {{ $slot->isNotEmpty() ? $slot : $body }}
+    </div>
+    @if($footer)
+    <div class="card-footer text-secondary small bg-transparent">{{ $footer }}</div>
+    @endif
+</div>
+
+resources/views/components/badge.blade.php:
+
+<span class="badge text-bg-{{ $color }}">{{ $label }}</span>
+
+resources/views/components/button.blade.php:
+
+<button type="{{ $type }}" class="btn btn-{{ $color }}">
+    {{ $label }}
+</button>
+
+resources/views/components/breadcrumb.blade.php:
+
+@if(count($items) > 0)
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        @foreach($items as $index => $item)
+        @if($index === count($items) - 1)
+            <li class="breadcrumb-item active" aria-current="page">{{ $item['label'] }}</li>
+        @else
+            <li class="breadcrumb-item">
+                <a href="{{ $item['url'] }}" class="text-decoration-none">{{ $item['label'] }}</a>
+            </li>
+        @endif
+        @endforeach
+    </ol>
+</nav>
+@endif
+
